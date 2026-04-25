@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Wine for CentOS 7 (Extracted from Fixed AppImage)
-# Fully compatible with glibc 2.17
+# Wine for CentOS 7 (Verified Version)
+# Optimized for glibc 2.17 compatibility
 
 SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
-# 解压后的 AppImage 结构通常包含 usr 目录
-WINE_BASE="$SCRIPT_DIR/wine-stable-6.0.4/usr"
+WINE_ROOT="$SCRIPT_DIR/wine-stable-6.0.4/usr"
 
 # 1. 自动处理用户隔离
 BASE_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache}/wine-gemini"
@@ -16,16 +15,16 @@ export TMPDIR="$BASE_DIR"
 export WINEPREFIX="${WINEPREFIX:-$HOME/.wine-gemini-data}"
 
 # 3. 核心环境变量
-export PATH="$WINE_BASE/bin:$PATH"
-# 关键：由于是解压版，必须手动指定库搜索路径
-export LD_LIBRARY_PATH="$WINE_BASE/lib/x86_64-linux-gnu:$WINE_BASE/lib/i386-linux-gnu:$WINE_BASE/lib:$WINE_BASE/lib64:$LD_LIBRARY_PATH"
-export WINELOADER="$WINE_BASE/bin/wine"
-export WINESERVER="$WINE_BASE/bin/wineserver"
+# 确保 32 位和 64 位库都能被找到
+export LD_LIBRARY_PATH="$WINE_ROOT/lib64:$WINE_ROOT/lib:$WINE_ROOT/lib/wine/x86_64-unix:$WINE_ROOT/lib/wine/i386-unix:$LD_LIBRARY_PATH"
+export PATH="$WINE_ROOT/bin:$PATH"
+export WINELOADER="$WINE_ROOT/bin/wine"
+export WINESERVER="$WINE_ROOT/bin/wineserver"
 
 # 4. 运行
 if [ $# -eq 0 ]; then
-    echo "[Wine-Gemini] Starting winecfg..."
-    exec "$WINE_BASE/bin/wine" winecfg
+    echo "[Wine-Gemini] Starting winecfg (CentOS 7 Mode)..."
+    exec "$WINE_ROOT/bin/wine" winecfg
 else
-    exec "$WINE_BASE/bin/wine" "$@"
+    exec "$WINE_ROOT/bin/wine" "$@"
 fi
