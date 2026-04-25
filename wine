@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Wine 6.0 Stable (32/64-bit Dual Support)
+# Optimized for CentOS 7 (glibc 2.17) and Multi-user environments
+
+SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
+WINE_ROOT="$SCRIPT_DIR/wine-stable-6.0.4"
+
+# 1. 自动处理用户隔离的临时目录
+BASE_DIR="${XDG_RUNTIME_DIR:-$HOME/.cache}/wine-stable"
+mkdir -p "$BASE_DIR"
+chmod 700 "$BASE_DIR"
+export TMPDIR="$BASE_DIR"
+
+# 2. 每个用户独立的 WINEPREFIX (32/64位共用此环境)
+export WINEPREFIX="${WINEPREFIX:-$HOME/.wine-stable-6.0}"
+
+# 3. 配置库路径 (同时包含 32 位和 64 位库)
+export PATH="$WINE_ROOT/bin:$PATH"
+export LD_LIBRARY_PATH="$WINE_ROOT/lib64:$WINE_ROOT/lib:$LD_LIBRARY_PATH"
+
+# 4. 自动检测与启动
+# 如果用户运行 'wine 程序.exe'，脚本会自动决定使用 32 位还是 64 位模式
+if [ $# -eq 0 ]; then
+    echo "[Multi-user Wine] Starting winecfg in $WINEPREFIX..."
+    exec "$WINE_ROOT/bin/winecfg"
+else
+    exec "$WINE_ROOT/bin/wine" "$@"
+fi

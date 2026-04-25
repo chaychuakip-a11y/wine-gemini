@@ -1,0 +1,4 @@
+.wine-stable.6.0/
+wine-stable/
+*.log
+*.tar.xz
