@@ -1,31 +1,40 @@
 #!/usr/bin/env bash
-# Wine 接入脚本 - 由内网用户执行
-# 作用：在用户本地创建快捷方式，无需手动输入长路径
+# Wine 接入脚本 (优化版) - 自动识别路径
+# 作用：在用户本地创建快捷方式，指向当前目录下的 wine 脚本
 
-SHARED_WINE="/home/lty/wine-gemini/wine"
+# 获取当前脚本所在目录的绝对路径
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SHARED_WINE="$SCRIPT_DIR/wine"
 LOCAL_BIN="$HOME/.local/bin"
 
-echo "正在为当前用户 [$USER] 配置 Wine 环境..."
+echo "正在为用户 [$USER] 配置 Wine 环境..."
+echo "Wine 源代码位置: $SHARED_WINE"
 
-# 1. 创建本地 bin 目录
+# 1. 确保源文件有执行权限
+chmod +x "$SHARED_WINE"
+
+# 2. 创建本地 bin 目录
 mkdir -p "$LOCAL_BIN"
 
-# 2. 创建软链接 (命名为 wine-stable 以免和系统自带冲突)
+# 3. 创建软链接
 ln -sf "$SHARED_WINE" "$LOCAL_BIN/wine-stable"
 
-# 3. 检查 PATH
+# 4. 检查 PATH 并写入配置文件
+target_rc="$HOME/.bashrc"
+[ -f "$HOME/.zshrc" ] && target_rc="$HOME/.zshrc"
+
 if [[ ":$PATH:" != *":$LOCAL_BIN:"* ]]; then
-    echo "正在将 $LOCAL_BIN 添加到您的 PATH 中..."
-    shell_rc="$HOME/.bashrc"
-    [ -f "$HOME/.zshrc" ] && shell_rc="$HOME/.zshrc"
-    echo "export PATH=\"\$HOME/.local/bin:\$PATH\"" >> "$shell_rc"
-    echo "配置已添加到 $shell_rc，请执行 'source $shell_rc' 或重新打开终端。"
+    echo "正在将 $LOCAL_BIN 添加到 $target_rc..."
+    echo "" >> "$target_rc"
+    echo "# Wine Stable Path" >> "$target_rc"
+    echo "export PATH=\"\$HOME/.local/bin:\$PATH\"" >> "$target_rc"
+    echo ">>> 配置已完成！"
 else
-    echo "配置成功！您现在可以直接使用 'wine-stable' 命令了。"
+    echo ">>> PATH 已包含 $LOCAL_BIN，无需重复添加。"
 fi
 
 echo "------------------------------------------------"
-echo "使用示例："
-echo "wine-stable winecfg      (打开配置界面)"
-echo "wine-stable your_app.exe (运行程序)"
+echo "【重要】请执行以下命令使配置立即生效："
+echo "source $target_rc"
 echo "------------------------------------------------"
+echo "测试命令：wine-stable --version"
