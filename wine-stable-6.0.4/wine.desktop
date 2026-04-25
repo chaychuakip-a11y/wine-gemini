@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Wine
+Exec=wine
+Icon=wine
+Type=Application
+Categories=System;
